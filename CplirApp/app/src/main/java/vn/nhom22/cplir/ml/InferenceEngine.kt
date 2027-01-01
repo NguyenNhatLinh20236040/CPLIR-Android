@@ -3,20 +3,22 @@ package vn.nhom22.cplir.ml
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
-import androidx.core.graphics.scale
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.Closeable
 import java.nio.ByteBuffer
+import java.util.Locale
 import java.util.concurrent.Executors
-import kotlin.math.max
-import kotlin.math.roundToInt
+import kotlin.random.Random
 
 class RestoreResult(
-    /** Ảnh gốc sau khi đi qua 256×256, dùng làm vế "trước" để so sánh công bằng. */
-    val before: Bitmap,
-    val after: Bitmap,
-    val modelSize: Int,
+    /** Ảnh đã khôi phục, cùng kích cỡ với ảnh đưa vào. */
+    val image: Bitmap,
+    val tileSize: Int,
+    val tileCount: Int,
+    /** Tổng thời gian suy luận của mọi mảnh. */
     val inferenceMs: Long,
     val accelerator: Accelerator,
 )
@@ -52,20 +54,39 @@ class InferenceEngine(context: Context) : Closeable {
     /** Mô hình đã lỗi trên GPU trong phiên này thì chạy thẳng CPU ở các lần sau. */
     private val gpuRejected = HashSet<String>()
 
-    suspend fun restore(source: Bitmap, config: RunConfig): RestoreResult = withContext(dispatcher) {
+    /**
+     * Chia ảnh thành các mảnh 256×256, khôi phục từng mảnh rồi ghép lại đúng kích cỡ ban đầu.
+     * Huỷ coroutine thì dừng sau mảnh đang chạy.
+     * @param overlap số pixel tối thiểu hai mảnh kề nhau chồng lên nhau; 0 là ghép thẳng.
+     */
+    suspend fun restore(
+        source: Bitmap,
+        config: RunConfig,
+        overlap: Int = 0,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+    ): RestoreResult = withContext(dispatcher) {
         val size = modelFor(CPLIR_ASSET, config).inputSize
-        val input = source.scale(size, size)
-        val (output, accelerator) = runWithFallback(CPLIR_ASSET, config) { ImageOps.writeRgb(input, it) }
-        val restored = ImageOps.rgbToBitmap(output.tensors[0], size)
-
-        val ratio = DISPLAY_SIZE.toFloat() / max(source.width, source.height)
-        val width = (source.width * ratio).roundToInt().coerceAtLeast(1)
-        val height = (source.height * ratio).roundToInt().coerceAtLeast(1)
+        val plan = TilePlan(source.width, source.height, size, overlap)
+        val blender = TileBlender(plan)
+        val pixels = ImageOps.pixelsOf(source)
+        var done = 0
+        var totalMs = 0L
+        var accelerator = Accelerator.CPU
+        onProgress(0, plan.count)
+        for (row in plan.ys.indices) for (column in plan.xs.indices) {
+            ensureActive()
+            val tile = ImageOps.tilePixels(pixels, plan.width, plan.height, plan.xs[column], plan.ys[row], size)
+            val (output, used) = runWithFallback(CPLIR_ASSET, config) { ImageOps.writeRgb(tile, it) }
+            blender.add(column, row, output.tensors[0])
+            totalMs += output.inferenceMs
+            accelerator = used
+            onProgress(++done, plan.count)
+        }
         RestoreResult(
-            before = input.scale(width, height),
-            after = restored.scale(width, height),
-            modelSize = size,
-            inferenceMs = output.inferenceMs,
+            image = Bitmap.createBitmap(blender.toPixels(), plan.width, plan.height, Bitmap.Config.ARGB_8888),
+            tileSize = size,
+            tileCount = plan.count,
+            inferenceMs = totalMs,
             accelerator = accelerator,
         )
     }
@@ -73,7 +94,8 @@ class InferenceEngine(context: Context) : Closeable {
     suspend fun analyze(source: Bitmap, task: YoloTask, config: RunConfig): YoloResult = withContext(dispatcher) {
         val size = modelFor(task.asset, config).inputSize
         val (input, letterbox) = ImageOps.letterbox(source, size)
-        val (output, accelerator) = runWithFallback(task.asset, config) { ImageOps.writeRgb(input, it) }
+        val pixels = ImageOps.pixelsOf(input)
+        val (output, accelerator) = runWithFallback(task.asset, config) { ImageOps.writeRgb(pixels, it) }
 
         val shapes = checkNotNull(model).outputShapes
         val boxIndex = shapes.indexOfFirst { it.size == 3 }
@@ -86,15 +108,108 @@ class InferenceEngine(context: Context) : Closeable {
         YoloResult(rendered.bitmap, detections, rendered.maskCoverage, size, output.inferenceMs, accelerator)
     }
 
-    private fun modelFor(asset: String, config: RunConfig): TfliteModel {
-        val effective = if (asset in gpuRejected) config.copy(useGpu = false) else config
-        model?.let { if (loadedAsset == asset && loadedConfig == effective) return it }
-        release()
-        return TfliteModel.load(appContext, asset, effective).also {
-            model = it
-            loadedAsset = asset
-            loadedConfig = effective
+    /**
+     * Mọi vật thể tìm được, kể cả điểm rất thấp, toạ độ theo pixel của [source]; dùng để tính mAP.
+     * Ngưỡng điểm và ngưỡng NMS giống lệnh đánh giá của ultralytics.
+     */
+    suspend fun detect(source: Bitmap, task: YoloTask, config: RunConfig): List<Detection> = withContext(dispatcher) {
+        val size = modelFor(task.asset, config).inputSize
+        val (input, letterbox) = ImageOps.letterbox(source, size)
+        val pixels = ImageOps.pixelsOf(input)
+        val (output, _) = runWithFallback(task.asset, config) { ImageOps.writeRgb(pixels, it) }
+        val shapes = checkNotNull(model).outputShapes
+        val boxIndex = shapes.indexOfFirst { it.size == 3 }
+        YoloDecoder.decode(output.tensors[boxIndex], shapes[boxIndex], size, confThreshold = 0.001f, iouThreshold = 0.7f)
+            .map(letterbox::toSource)
+    }
+
+    /**
+     * Đo ở chế độ GPU (toàn phần hoặc một phần, tuỳ GPU nhận được bao nhiêu phép tính) rồi ở chế độ CPU.
+     * Mỗi chế độ chạy khởi động trước, chỉ các lần sau đó mới được tính vào kết quả.
+     */
+    suspend fun benchmark(
+        target: BenchmarkModel,
+        cpuThreads: Int,
+        warmUp: Int = BenchmarkResult.WARM_UP_RUNS,
+        runs: Int = BenchmarkResult.MEASURED_RUNS,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+    ): List<BenchmarkResult> = withContext(dispatcher) {
+        val perMode = warmUp + runs
+        listOf(true, false).mapIndexed { index, gpu ->
+            val config = RunConfig(gpu, cpuThreads)
+            onProgress(index * perMode, 2 * perMode)
+            try {
+                val current = load(target.asset, config)
+                val random = Random(0)
+                val image = IntArray(current.inputSize * current.inputSize) { random.nextInt() }
+                val samples = ArrayList<Double>(runs)
+                repeat(perMode) { i ->
+                    ensureActive()
+                    val output = current.run { ImageOps.writeRgb(image, it) }
+                    if (gpu && i == 0 && !output.isFinite) throw GpuUnavailableException(NOT_FINITE)
+                    if (i >= warmUp) samples += output.nanos / 1e6
+                    onProgress(index * perMode + i + 1, 2 * perMode)
+                }
+                BenchmarkResult(
+                    target, gpu, cpuThreads, current.accelerator, current.placement, Timing(samples), failure = null,
+                )
+            } catch (e: GpuUnavailableException) {
+                gpuFailed(target.asset, e, target, cpuThreads)
+            } catch (e: IllegalArgumentException) {
+                if (!gpu) throw e
+                gpuFailed(target.asset, e, target, cpuThreads)
+            } catch (e: IllegalStateException) {
+                if (!gpu || e is CancellationException) throw e
+                gpuFailed(target.asset, e, target, cpuThreads)
+            }.also(::logBenchmark)
         }
+    }
+
+    private fun gpuFailed(asset: String, e: Exception, target: BenchmarkModel, cpuThreads: Int): BenchmarkResult {
+        rejectGpu(asset, e)
+        return BenchmarkResult(
+            target, true, cpuThreads, Accelerator.CPU, null, timing = null,
+            failure = e.message?.lineSequence()?.first() ?: e.javaClass.simpleName,
+        )
+    }
+
+    private fun logBenchmark(result: BenchmarkResult) {
+        val timing = result.timing
+        val ops = result.placement?.let { ", GPU nhận ${it.gpuOps}/${it.totalOps} phép tính" }.orEmpty()
+        val text = if (timing == null) "không chạy được: ${result.failure}"
+        else "TB %.1f ms, min %.1f, max %.1f, lệch chuẩn %.1f, %d lần".format(
+            Locale.ROOT, timing.mean, timing.min, timing.max, timing.deviation, timing.runs,
+        )
+        Log.i(TAG, "BENCH ${result.model} gpu=${result.gpuRequested} ${result.accelerator}$ops: $text")
+    }
+
+    private fun rejectGpu(asset: String, e: Exception) {
+        // Log cả lỗi gốc: nó liệt kê phép tính nào GPU không nhận và GPU hỏng ở bước nào.
+        Log.w(TAG, "$asset không dùng được GPU, chuyển về CPU: ${e.message}\n${e.cause?.message.orEmpty()}")
+        gpuRejected += asset
+    }
+
+    /** Nạp đúng cấu hình yêu cầu, không tự lùi về CPU. */
+    private fun load(asset: String, config: RunConfig): TfliteModel {
+        model?.let { if (loadedAsset == asset && loadedConfig == config) return it }
+        release()
+        val loaded = if (config.useGpu) TfliteModel.loadGpu(appContext, asset, config.cpuThreads)
+        else TfliteModel.loadCpu(appContext, asset, config.cpuThreads)
+        model = loaded
+        loadedAsset = asset
+        loadedConfig = config
+        return loaded
+    }
+
+    private fun modelFor(asset: String, config: RunConfig): TfliteModel {
+        if (config.useGpu && asset !in gpuRejected) {
+            try {
+                return load(asset, config)
+            } catch (e: GpuUnavailableException) {
+                rejectGpu(asset, e)
+            }
+        }
+        return load(asset, config.copy(useGpu = false))
     }
 
     private fun runWithFallback(
@@ -103,20 +218,19 @@ class InferenceEngine(context: Context) : Closeable {
         fillInput: (ByteBuffer) -> Unit,
     ): Pair<TfliteModel.Output, Accelerator> {
         val current = modelFor(asset, config)
-        if (current.accelerator == Accelerator.GPU) {
+        if (current.accelerator != Accelerator.CPU) {
             try {
                 val output = current.run(fillInput)
-                if (output.tensors.all { tensor -> tensor.all(Float::isFinite) }) {
-                    logLatency(asset, output, Accelerator.GPU, config)
-                    return output to Accelerator.GPU
+                if (output.isFinite) {
+                    logLatency(asset, output, current.accelerator, config)
+                    return output to current.accelerator
                 }
-                Log.w(TAG, "$asset cho kết quả NaN/Inf trên GPU, chạy lại bằng CPU")
+                rejectGpu(asset, GpuUnavailableException(NOT_FINITE))
             } catch (e: IllegalArgumentException) {
-                Log.w(TAG, "$asset lỗi khi chạy GPU, chạy lại bằng CPU", e)
+                rejectGpu(asset, e)
             } catch (e: IllegalStateException) {
-                Log.w(TAG, "$asset lỗi khi chạy GPU, chạy lại bằng CPU", e)
+                rejectGpu(asset, e)
             }
-            gpuRejected += asset
         }
         val cpu = modelFor(asset, config)
         val output = cpu.run(fillInput)
@@ -144,7 +258,7 @@ class InferenceEngine(context: Context) : Closeable {
 
     private companion object {
         const val TAG = "InferenceEngine"
-        const val CPLIR_ASSET = "cplir_256_fp32.tflite"
-        const val DISPLAY_SIZE = 960
+        val CPLIR_ASSET = BenchmarkModel.CPLIR.asset
+        const val NOT_FINITE = "GPU cho kết quả NaN/Inf"
     }
 }

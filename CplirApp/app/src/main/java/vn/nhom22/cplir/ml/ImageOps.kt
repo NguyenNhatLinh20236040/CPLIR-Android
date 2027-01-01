@@ -8,10 +8,15 @@ import android.graphics.RectF
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.min
-import kotlin.math.roundToInt
 
 /** Phép letterbox: ảnh gốc × [scale] rồi dịch ([padX], [padY]) thành ảnh vuông của mô hình. */
-class Letterbox(val scale: Float, val padX: Float, val padY: Float)
+class Letterbox(val scale: Float, val padX: Float, val padY: Float) {
+    /** Đổi toạ độ box từ ảnh vuông của mô hình về ảnh gốc. */
+    fun toSource(d: Detection) = Detection(
+        d.classId, d.score,
+        (d.x1 - padX) / scale, (d.y1 - padY) / scale, (d.x2 - padX) / scale, (d.y2 - padY) / scale,
+    )
+}
 
 object ImageOps {
     private const val LETTERBOX_GRAY = 114
@@ -20,9 +25,7 @@ object ImageOps {
         ByteBuffer.allocateDirect(floats * 4).order(ByteOrder.nativeOrder())
 
     /** Ghi ảnh vào buffer Float32 NHWC, thứ tự RGB, chuẩn hoá [0, 255] → [0, 1]. */
-    fun writeRgb(bitmap: Bitmap, target: ByteBuffer) {
-        val pixels = IntArray(bitmap.width * bitmap.height)
-        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+    fun writeRgb(pixels: IntArray, target: ByteBuffer) {
         val values = FloatArray(pixels.size * 3)
         var i = 0
         for (p in pixels) {
@@ -35,13 +38,16 @@ object ImageOps {
         target.rewind()
     }
 
-    /** Dựng Bitmap từ tensor RGB NHWC, clamp về [0, 1]. */
-    fun rgbToBitmap(values: FloatArray, size: Int): Bitmap {
-        fun channel(v: Float) = (v.coerceIn(0f, 1f) * 255f).roundToInt()
-        val pixels = IntArray(size * size) {
-            Color.rgb(channel(values[it * 3]), channel(values[it * 3 + 1]), channel(values[it * 3 + 2]))
+    /** Cắt mảnh [size]×[size] bắt đầu từ ([left], [top]); phần vượt ra ngoài ảnh lặp lại pixel ở mép. */
+    fun tilePixels(pixels: IntArray, width: Int, height: Int, left: Int, top: Int, size: Int) =
+        IntArray(size * size) {
+            val x = min(left + it % size, width - 1)
+            val y = min(top + it / size, height - 1)
+            pixels[y * width + x]
         }
-        return Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
+
+    fun pixelsOf(bitmap: Bitmap) = IntArray(bitmap.width * bitmap.height).also {
+        bitmap.getPixels(it, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
     }
 
     fun letterbox(source: Bitmap, size: Int): Pair<Bitmap, Letterbox> {

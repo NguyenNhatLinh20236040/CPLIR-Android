@@ -26,7 +26,8 @@ Vì vậy phần suy luận được dựng lại bằng TensorFlow NHWC (`cplir
 - Viết thẳng NHWC, bỏ các phép chuyển trục NCHW ↔ NHWC quanh từng lớp conv.
 - Gộp conv 3×3 + PixelUnshuffle thành một conv 4×4 stride 2, bỏ `SPACE_TO_DEPTH` và `GATHER`.
 - Thay top-1 (`TOP_K_V2`) bằng `REDUCE_MAX` + `EQUAL`.
-- Op cần để ý khi chạy GPU delegate: `BATCH_MATMUL`, `EQUAL`, `CAST`, `DEPTH_TO_SPACE`. Chưa kiểm trên GPU thật.
+- GPU delegate của LiteRT 1.4.2 chỉ từ chối một loại phép tính là `SPLIT`, nhưng vì vậy chỉ nhận được một phần nhỏ mô hình
+  (xem mục 4b). Chưa kiểm trên GPU thật.
 
 ## 3. Chất lượng khôi phục trên ảnh nhiễu tổng hợp
 
@@ -49,7 +50,8 @@ Một ảnh nền duy nhất (`bus.jpg` của ultralytics), 256×256. YOLOv8n De
 
 ## 3b. Chất lượng khôi phục trên ảnh thời tiết thật (01/01/2027)
 
-Cùng file `cplir_256_fp32.tflite` và `yolov8n_fp32.tflite` như trong app, ảnh đưa về 256×256, chạy trên PC.
+Cùng file `cplir_256_fp32.tflite` và `yolov8n_fp32.tflite` như trong app, ảnh **thu về 256×256**, chạy trên PC.
+App hiện chia ảnh thành mảnh 256×256 thay vì thu nhỏ; số liệu theo cách mới ở mục 3c.
 
 **Tập test WeatherBench: 600 cặp ảnh thật, mỗi loại 200** (`evaluate_real.py`, kết quả ở `model_conversion/real_results/weatherbench.json`)
 
@@ -90,15 +92,63 @@ Số này đo ở 256×256 nên **không so trực tiếp được với PSNR tr
 | Xe buýt Brno, tuyết | Gần như không đổi | bus 0,93 → 0,93 |
 | Chó trong tuyết | Bông tuyết giảm rõ | dog 0,90 → 0,93 |
 
+## 3c. Chia mảnh 256×256 và mAP (02/01/2027)
+
+Ảnh 512×512 được chia thành 4 mảnh 256×256, khôi phục từng mảnh rồi ghép lại 512×512.
+
+**PSNR khi chia mảnh** (`evaluate_map.py --psnr 20`, 20 ảnh cách đều nhau mỗi loại, `real_results/psnr_tiled.json`)
+
+| Loại | PSNR trước | PSNR sau | Tăng | Số ảnh tốt lên |
+|---|---|---|---|---|
+| Sương mù | 12,14 dB | 24,19 dB | +12,05 dB | 20/20 |
+| Mưa | 26,15 dB | 36,60 dB | +10,45 dB | 20/20 |
+| Tuyết | 20,78 dB | 27,80 dB | +7,02 dB | 20/20 |
+| Cả ba | 19,69 dB | 29,53 dB | +9,84 dB | 60/60 |
+
+Đo trên ảnh 512×512 nên không so trực tiếp được với bảng 256×256 ở mục 3b.
+
+**mAP trên 30 ảnh test, 37 vật thể** (10 ảnh mỗi loại). Số trong bảng là số app hiện trên máy ảo, viết theo dạng trước → sau.
+
+| Loại | Detection mAP@0.5 | Detection mAP@0.5:0.95 | Seg mAP@0.5 | Seg mAP@0.5:0.95 |
+|---|---|---|---|---|
+| Sương mù | 10,7% → 25,5% | 10,3% → 19,2% | 14,8% → 37,2% | 8,8% → 27,9% |
+| Mưa | 0,0% → 26,8% | 0,0% → 14,8% | 0,0% → 32,1% | 0,0% → 16,2% |
+| Tuyết | 83,9% → 86,9% | 67,7% → 71,3% | 61,6% → 72,2% | 47,5% → 60,4% |
+| Cả ba | 26,4% → 34,2% | 23,2% → 28,8% | 16,0% → 32,8% | 13,0% → 26,3% |
+
+- Mô hình Segmentation cũng được chấm theo box, vì bộ nhãn không có mask.
+- Cách tính: kiểu COCO (101 điểm recall, tối đa 100 box mỗi ảnh), lấy box có điểm từ 0,001, NMS IoU 0,7.
+- Đối chiếu với PC (`evaluate_map.py`, `real_results/map.json`): mAP@0.5 cả ba loại của Detection là 26,4% → 33,8%, của Seg là
+  16,0% → 31,6%. Lệch lớn nhất ở ảnh mưa sau khôi phục (Seg 19,3% trên PC, 32,1% trên máy ảo), vì các box ở đây có điểm
+  rất thấp nên thay đổi nhỏ của ảnh cũng làm đổi thứ tự.
+- Trên ảnh sạch YOLOv8n cũng chỉ đạt mAP@0.5 35,4% (Detection) và 50,1% (Seg): ảnh WeatherBench chụp quá gần, vật thể bị cắt.
+
+Số vật thể nhận đúng ở ngưỡng 0,25 như khi dùng app (đo trên PC):
+
+| Loại | Số nhãn | Detection trước → sau (ảnh sạch) | Seg trước → sau (ảnh sạch) |
+|---|---|---|---|
+| Sương mù | 13 | 1 → 1 (3) | 0 → 3 (4) |
+| Mưa | 11 | 0 → 0 (0) | 0 → 0 (0) |
+| Tuyết | 13 | 7 → 8 (8) | 5 → 8 (8) |
+
+**Cách đọc cho đúng**
+
+- mAP tăng sau khôi phục ở cả ba loại và cả hai mô hình, nhưng bộ ảnh chỉ có 30 ảnh nên chỉ nói được xu hướng.
+- Ở ảnh mưa, mAP tăng từ 0% chỉ nhờ các box điểm dưới 0,25. Ở ngưỡng của app, YOLO **không nhận đúng vật thể nào** trong 10 ảnh
+  này, kể cả trên ảnh sạch. Không nên viết là nhận diện trong mưa đã tốt lên.
+- Nhãn do Claude vẽ trên ảnh sạch, không xem kết quả YOLO. **Nhóm cần xem lại nhãn** trong `assets/eval/labels.json` trước khi nộp.
+- Ảnh được chọn vì có vật thể thuộc 80 lớp COCO, không phải chọn ngẫu nhiên.
+
 **Kết luận có thể viết trong báo cáo**
 
 - CPLIR khôi phục tốt trên loại ảnh nó được huấn luyện (WeatherBench), nhưng cải thiện ít trên ảnh đường phố.
-- PSNR tăng không kéo theo nhận diện tốt hơn. Lợi ích cho YOLO chỉ thấy rõ ở sương mù.
+- Chia mảnh giữ được chi tiết mà cách thu nhỏ về 256×256 làm mất.
+- Khôi phục giúp mAP tăng, nhưng ở ngưỡng dùng thật số vật thể nhận thêm được còn ít.
 - Ảnh mẫu trong app được **chọn để minh họa**, không đại diện cho kết quả trung bình.
 
 ## 4. App Android
 
-- Build debug, 8 unit test và lint đều qua. APK khoảng 208 MB (riêng CPLIR 147 MB).
+- Build debug, 21 unit test và lint đều qua (02/01/2027). APK khoảng 208 MB (riêng CPLIR 147 MB).
 - Bộ giải mã Kotlin được đối chiếu với ultralytics trên output thật của YOLOv8n-Seg: 6/6 vật thể khớp lớp, điểm, box
   và số pixel mask.
 - CPLIR cần thêm khoảng 550 MB RAM khi chạy (đo trên PC).
@@ -150,7 +200,7 @@ Kết quả YOLO trên ảnh 256×256, trước → sau khôi phục:
 - Nhìn bằng mắt, sương mù và tuyết tổng hợp còn khá rõ sau khôi phục. Hai ảnh này không minh họa được lợi ích của CPLIR.
 - CPLIR mất từ 7,7 s đến 39,5 s trên cùng máy ảo, cùng 4 luồng. Không dùng làm số liệu tốc độ.
 
-**Ảnh mẫu thật trong app (01/01/2027)**
+**Ảnh mẫu thật trong app (01/01/2027, bản cũ còn thu ảnh về 256×256)**
 
 Thêm 6 ảnh thật, giữ 3 ảnh tổng hợp cũ. Build, unit test và lint đều qua; chạy cả 6 ảnh trên máy ảo, không crash.
 Ảnh chụp màn hình: `ket_qua_may_ao_3.png`.
@@ -166,17 +216,39 @@ Thêm 6 ảnh thật, giữ 3 ảnh tổng hợp cũ. Build, unit test và lint 
 
 - YOLO gọi xe đạp chụp cận là "motorcycle", cả trên ảnh sạch của `fog_bike`.
 - Ba ảnh `rain_plant` chụp liền kề (270–272) không tốt lên như vậy.
+- Bảng trên đo bằng bản cũ. Với bản chia mảnh, `fog_car` không còn phát hiện được ô tô sau khôi phục, dù ảnh nét hơn.
+  Ảnh nên dùng để demo là `snow_dog`: dog 87% → 90%, bông tuyết mất rõ.
+
+## 4b. Chia mảnh, đo tốc độ và mAP trong app (02/01/2027)
+
+Máy ảo `cplir34`. Ảnh chụp màn hình: `ket_qua_may_ao_4.png`.
+
+| Chức năng | Kết quả |
+|---|---|
+| Ảnh 512×512, ghép thẳng / ghép mượt | Đạt: 4 mảnh / 9 mảnh, ảnh ra đúng 512×512 |
+| Ảnh nhỏ 180×120 và ảnh 333×271 | Đạt: 1 mảnh và 4 mảnh, đúng kích cỡ gốc |
+| `snow_dog` 768×512 | Đạt: 6 mảnh |
+| Đo tốc độ 5 + 50 lần cho cả ba mô hình | Đạt, trung bình hiện ngay trong app |
+| Chấm mAP 30 ảnh, Detection và Segmentation | Đạt |
+| Nút "Dừng" khi khôi phục và khi chấm mAP | Đạt, dừng sau mảnh đang chạy |
+
+Thời gian đo trên máy ảo (CPU 4 luồng, trung bình 50 lần): CPLIR 6518 ms mỗi mảnh, Detection 104 ms, Segmentation 142 ms.
+Đây chỉ là bằng chứng chức năng đo hoạt động, **không phải số liệu tốc độ trên điện thoại**: có lúc CPLIR mất hơn 20 s mỗi mảnh.
+
+**GPU**: máy ảo không có GPU được LiteRT hỗ trợ nên app ghi lý do và chỉ đo CPU. Dùng một bản thử bỏ bước kiểm tra này,
+GPU delegate báo sẽ nhận 44/258 phép tính của YOLOv8n Detection và 35/2430 của CPLIR, vì không hỗ trợ `SPLIT`. Trên điện thoại,
+với mô hình hiện tại, nhiều khả năng đây là trường hợp "GPU một phần". Chưa kiểm trên máy thật.
 
 ## 5. Cần điền sau khi chạy trên điện thoại
 
-Lấy số bằng `adb logcat -s InferenceEngine`. Chạy mỗi cấu hình ít nhất 5 lần, bỏ lần đầu.
+Lấy số ở tab "Đo tốc độ" (khởi động 5 lần, trung bình 50 lần). CPLIR tính cho một mảnh 256×256.
 
 | Thiết bị | Cấu hình | CPLIR (ms) | YOLOv8n (ms) | YOLOv8n-Seg (ms) |
 |---|---|---|---|---|
 | | CPU 2 luồng | | | |
 | | CPU 4 luồng | | | |
 | | CPU 8 luồng | | | |
-| | GPU | | | |
+| | GPU (ghi rõ toàn phần hay một phần, số phép tính) | | | |
 
 ## Tạo lại mô hình (trong `model_conversion/`)
 
@@ -187,6 +259,8 @@ python export_yolo_tflite.py
 python evaluate_samples.py
 python evaluate_real.py          # khoảng 75 phút cho 600 cặp ảnh
 python evaluate_real_subset.py
+python evaluate_map.py            # mAP trên 30 ảnh có nhãn
+python evaluate_map.py --psnr 20  # PSNR khi chia mảnh
 ```
 
 Môi trường Python đã cài sẵn trên máy này: `D:\venvs\cplir\Scripts\python.exe`.

@@ -1,0 +1,362 @@
+[
+ {
+  "kind": "haze",
+  "file": "001.jpg",
+  "before": 10.604,
+  "after": 22.602
+ },
+ {
+  "kind": "haze",
+  "file": "011.jpg",
+  "before": 7.457,
+  "after": 21.842
+ },
+ {
+  "kind": "haze",
+  "file": "021.jpg",
+  "before": 4.57,
+  "after": 28.326
+ },
+ {
+  "kind": "haze",
+  "file": "031.jpg",
+  "before": 5.508,
+  "after": 25.192
+ },
+ {
+  "kind": "haze",
+  "file": "041.jpg",
+  "before": 7.503,
+  "after": 18.734
+ },
+ {
+  "kind": "haze",
+  "file": "051.jpg",
+  "before": 17.075,
+  "after": 24.995
+ },
+ {
+  "kind": "haze",
+  "file": "061.jpg",
+  "before": 14.144,
+  "after": 24.202
+ },
+ {
+  "kind": "haze",
+  "file": "071.jpg",
+  "before": 11.08,
+  "after": 27.412
+ },
+ {
+  "kind": "haze",
+  "file": "081.jpg",
+  "before": 10.604,
+  "after": 24.155
+ },
+ {
+  "kind": "haze",
+  "file": "091.jpg",
+  "before": 12.269,
+  "after": 20.271
+ },
+ {
+  "kind": "haze",
+  "file": "101.jpg",
+  "before": 13.872,
+  "after": 25.218
+ },
+ {
+  "kind": "haze",
+  "file": "111.jpg",
+  "before": 21.044,
+  "after": 26.915
+ },
+ {
+  "kind": "haze",
+  "file": "121.jpg",
+  "before": 8.291,
+  "after": 21.174
+ },
+ {
+  "kind": "haze",
+  "file": "131.jpg",
+  "before": 16.495,
+  "after": 26.956
+ },
+ {
+  "kind": "haze",
+  "file": "141.jpg",
+  "before": 17.684,
+  "after": 28.519
+ },
+ {
+  "kind": "haze",
+  "file": "151.jpg",
+  "before": 7.165,
+  "after": 17.706
+ },
+ {
+  "kind": "haze",
+  "file": "161.jpg",
+  "before": 12.635,
+  "after": 21.175
+ },
+ {
+  "kind": "haze",
+  "file": "171.jpg",
+  "before": 9.321,
+  "after": 19.254
+ },
+ {
+  "kind": "haze",
+  "file": "181.jpg",
+  "before": 20.15,
+  "after": 27.748
+ },
+ {
+  "kind": "haze",
+  "file": "191.jpg",
+  "before": 15.384,
+  "after": 31.494
+ },
+ {
+  "kind": "rain",
+  "file": "201.jpg",
+  "before": 23.737,
+  "after": 32.851
+ },
+ {
+  "kind": "rain",
+  "file": "211.jpg",
+  "before": 24.518,
+  "after": 39.262
+ },
+ {
+  "kind": "rain",
+  "file": "221.jpg",
+  "before": 20.836,
+  "after": 34.573
+ },
+ {
+  "kind": "rain",
+  "file": "231.jpg",
+  "before": 33.005,
+  "after": 39.353
+ },
+ {
+  "kind": "rain",
+  "file": "241.jpg",
+  "before": 26.417,
+  "after": 33.375
+ },
+ {
+  "kind": "rain",
+  "file": "251.jpg",
+  "before": 36.675,
+  "after": 39.127
+ },
+ {
+  "kind": "rain",
+  "file": "261.jpg",
+  "before": 20.199,
+  "after": 27.034
+ },
+ {
+  "kind": "rain",
+  "file": "271.jpg",
+  "before": 18.499,
+  "after": 23.234
+ },
+ {
+  "kind": "rain",
+  "file": "281.jpg",
+  "before": 23.808,
+  "after": 39.112
+ },
+ {
+  "kind": "rain",
+  "file": "291.jpg",
+  "before": 29.576,
+  "after": 38.92
+ },
+ {
+  "kind": "rain",
+  "file": "301.jpg",
+  "before": 33.373,
+  "after": 35.827
+ },
+ {
+  "kind": "rain",
+  "file": "311.jpg",
+  "before": 28.202,
+  "after": 36.144
+ },
+ {
+  "kind": "rain",
+  "file": "321.jpg",
+  "before": 30.354,
+  "after": 37.579
+ },
+ {
+  "kind": "rain",
+  "file": "331.jpg",
+  "before": 25.525,
+  "after": 37.564
+ },
+ {
+  "kind": "rain",
+  "file": "341.jpg",
+  "before": 23.04,
+  "after": 42.351
+ },
+ {
+  "kind": "rain",
+  "file": "351.jpg",
+  "before": 27.111,
+  "after": 42.735
+ },
+ {
+  "kind": "rain",
+  "file": "361.jpg",
+  "before": 27.072,
+  "after": 31.8
+ },
+ {
+  "kind": "rain",
+  "file": "371.jpg",
+  "before": 19.442,
+  "after": 34.017
+ },
+ {
+  "kind": "rain",
+  "file": "381.jpg",
+  "before": 23.767,
+  "after": 40.508
+ },
+ {
+  "kind": "rain",
+  "file": "391.jpg",
+  "before": 27.892,
+  "after": 46.706
+ },
+ {
+  "kind": "snow",
+  "file": "401.jpg",
+  "before": 17.405,
+  "after": 23.851
+ },
+ {
+  "kind": "snow",
+  "file": "411.jpg",
+  "before": 22.314,
+  "after": 26.231
+ },
+ {
+  "kind": "snow",
+  "file": "421.jpg",
+  "before": 22.412,
+  "after": 29.03
+ },
+ {
+  "kind": "snow",
+  "file": "431.jpg",
+  "before": 17.758,
+  "after": 28.211
+ },
+ {
+  "kind": "snow",
+  "file": "441.jpg",
+  "before": 23.778,
+  "after": 29.033
+ },
+ {
+  "kind": "snow",
+  "file": "451.jpg",
+  "before": 26.177,
+  "after": 37.201
+ },
+ {
+  "kind": "snow",
+  "file": "461.jpg",
+  "before": 22.801,
+  "after": 29.734
+ },
+ {
+  "kind": "snow",
+  "file": "471.jpg",
+  "before": 18.767,
+  "after": 25.21
+ },
+ {
+  "kind": "snow",
+  "file": "481.jpg",
+  "before": 24.759,
+  "after": 34.734
+ },
+ {
+  "kind": "snow",
+  "file": "491.jpg",
+  "before": 23.228,
+  "after": 29.736
+ },
+ {
+  "kind": "snow",
+  "file": "501.jpg",
+  "before": 18.975,
+  "after": 32.08
+ },
+ {
+  "kind": "snow",
+  "file": "511.jpg",
+  "before": 22.168,
+  "after": 29.29
+ },
+ {
+  "kind": "snow",
+  "file": "521.jpg",
+  "before": 24.413,
+  "after": 33.912
+ },
+ {
+  "kind": "snow",
+  "file": "531.jpg",
+  "before": 18.932,
+  "after": 26.649
+ },
+ {
+  "kind": "snow",
+  "file": "541.jpg",
+  "before": 15.107,
+  "after": 21.023
+ },
+ {
+  "kind": "snow",
+  "file": "551.jpg",
+  "before": 19.99,
+  "after": 25.19
+ },
+ {
+  "kind": "snow",
+  "file": "561.jpg",
+  "before": 18.935,
+  "after": 24.448
+ },
+ {
+  "kind": "snow",
+  "file": "571.jpg",
+  "before": 18.54,
+  "after": 24.058
+ },
+ {
+  "kind": "snow",
+  "file": "581.jpg",
+  "before": 19.748,
+  "after": 21.567
+ },
+ {
+  "kind": "snow",
+  "file": "591.jpg",
+  "before": 19.361,
+  "after": 24.835
+ }
+]

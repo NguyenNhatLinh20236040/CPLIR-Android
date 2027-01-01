@@ -1,0 +1,518 @@
+{
+ "note": "Nhãn box vẽ tay trên ảnh sạch của tập test WeatherBench: [lớp COCO, x1, y1, x2, y2] theo pixel ảnh 512x512.",
+ "images": [
+  {
+   "name": "haze_001",
+   "weather": "haze",
+   "objects": [
+    {
+     "label": "bicycle",
+     "box": [
+      0,
+      48,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "haze_004",
+   "weather": "haze",
+   "objects": [
+    {
+     "label": "bicycle",
+     "box": [
+      0,
+      0,
+      512,
+      512
+     ]
+    },
+    {
+     "label": "bottle",
+     "box": [
+      305,
+      290,
+      475,
+      500
+     ]
+    }
+   ]
+  },
+  {
+   "name": "haze_061",
+   "weather": "haze",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      126,
+      45,
+      512,
+      395
+     ]
+    }
+   ]
+  },
+  {
+   "name": "haze_086",
+   "weather": "haze",
+   "objects": [
+    {
+     "label": "bicycle",
+     "box": [
+      0,
+      15,
+      452,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "haze_096",
+   "weather": "haze",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      0,
+      0,
+      512,
+      232
+     ]
+    }
+   ]
+  },
+  {
+   "name": "haze_174",
+   "weather": "haze",
+   "objects": [
+    {
+     "label": "cup",
+     "box": [
+      55,
+      0,
+      280,
+      270
+     ]
+    }
+   ]
+  },
+  {
+   "name": "haze_177",
+   "weather": "haze",
+   "objects": [
+    {
+     "label": "bicycle",
+     "box": [
+      0,
+      45,
+      512,
+      512
+     ]
+    },
+    {
+     "label": "bottle",
+     "box": [
+      35,
+      312,
+      178,
+      482
+     ]
+    }
+   ]
+  },
+  {
+   "name": "haze_179",
+   "weather": "haze",
+   "objects": [
+    {
+     "label": "bicycle",
+     "box": [
+      0,
+      0,
+      178,
+      448
+     ]
+    }
+   ]
+  },
+  {
+   "name": "haze_183",
+   "weather": "haze",
+   "objects": [
+    {
+     "label": "bicycle",
+     "box": [
+      0,
+      0,
+      455,
+      256
+     ]
+    },
+    {
+     "label": "bicycle",
+     "box": [
+      450,
+      0,
+      512,
+      236
+     ]
+    }
+   ]
+  },
+  {
+   "name": "haze_192",
+   "weather": "haze",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      0,
+      78,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rain_362",
+   "weather": "rain",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      0,
+      0,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rain_365",
+   "weather": "rain",
+   "objects": [
+    {
+     "label": "motorcycle",
+     "box": [
+      260,
+      0,
+      512,
+      320
+     ]
+    },
+    {
+     "label": "motorcycle",
+     "box": [
+      115,
+      0,
+      250,
+      308
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rain_373",
+   "weather": "rain",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      0,
+      30,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rain_374",
+   "weather": "rain",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      0,
+      0,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rain_375",
+   "weather": "rain",
+   "objects": [
+    {
+     "label": "motorcycle",
+     "box": [
+      0,
+      0,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rain_376",
+   "weather": "rain",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      0,
+      0,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rain_377",
+   "weather": "rain",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      0,
+      0,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rain_379",
+   "weather": "rain",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      0,
+      0,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rain_380",
+   "weather": "rain",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      0,
+      0,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rain_385",
+   "weather": "rain",
+   "objects": [
+    {
+     "label": "motorcycle",
+     "box": [
+      20,
+      0,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow_409",
+   "weather": "snow",
+   "objects": [
+    {
+     "label": "bench",
+     "box": [
+      0,
+      318,
+      280,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow_416",
+   "weather": "snow",
+   "objects": [
+    {
+     "label": "bench",
+     "box": [
+      0,
+      65,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow_419",
+   "weather": "snow",
+   "objects": [
+    {
+     "label": "bicycle",
+     "box": [
+      0,
+      92,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow_426",
+   "weather": "snow",
+   "objects": [
+    {
+     "label": "bicycle",
+     "box": [
+      0,
+      0,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow_432",
+   "weather": "snow",
+   "objects": [
+    {
+     "label": "bicycle",
+     "box": [
+      0,
+      82,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow_437",
+   "weather": "snow",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      0,
+      140,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow_447",
+   "weather": "snow",
+   "objects": [
+    {
+     "label": "bench",
+     "box": [
+      0,
+      148,
+      512,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow_464",
+   "weather": "snow",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      90,
+      433,
+      458,
+      512
+     ]
+    },
+    {
+     "label": "car",
+     "box": [
+      0,
+      435,
+      98,
+      512
+     ]
+    },
+    {
+     "label": "car",
+     "box": [
+      40,
+      420,
+      230,
+      485
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow_466",
+   "weather": "snow",
+   "objects": [
+    {
+     "label": "car",
+     "box": [
+      115,
+      408,
+      350,
+      512
+     ]
+    },
+    {
+     "label": "car",
+     "box": [
+      28,
+      415,
+      135,
+      512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow_514",
+   "weather": "snow",
+   "objects": [
+    {
+     "label": "bench",
+     "box": [
+      0,
+      108,
+      512,
+      512
+     ]
+    }
+   ]
+  }
+ ]
+}

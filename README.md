@@ -1,7 +1,8 @@
 # CPLIR trên Android – Nhóm 22
 
 App Android khôi phục ảnh chụp trong mưa, sương mù, tuyết bằng CPLIR, rồi so sánh kết quả nhận diện của YOLOv8n
-(Detection và Segmentation) trước và sau khôi phục. Mọi mô hình chạy ngay trên máy bằng TFLite (LiteRT).
+(Detection và Segmentation) trước và sau khôi phục, có chấm mAP và đo tốc độ trong app. Mọi mô hình chạy ngay trên máy
+bằng TFLite (LiteRT).
 
 | Thư mục / file | Nội dung |
 |---|---|
@@ -33,6 +34,10 @@ Nếu file `cplir_256_fp32.tflite` chỉ vài trăm byte thì LFS chưa tải: c
   | `rain/input/331.jpg` | `rain_sign.jpg` |
   | `rain/input/269.jpg` | `rain_plant.jpg` |
   | `snow/input/426.jpg` | `snow_bike.jpg` |
+
+  Tab mAP cũng cần 30 ảnh WeatherBench (nhãn đã có sẵn trong `labels.json`). Chép `<loại>/input/<số>.jpg` thành
+  `CplirApp/app/src/main/assets/eval/<loại>_<số>.jpg`, ví dụ `haze/input/001.jpg` → `haze_001.jpg`; danh sách nằm trong
+  `labels.json`. Thiếu ảnh nào thì app bỏ qua ảnh đó.
 
 - **Checkpoint gốc** `CPLIR_Weatherbench.pth` và trọng số YOLOv8n `.pt`: chỉ cần khi muốn chuyển đổi lại mô hình.
   Link tải CPLIR có trong [cplir_readme.md](cplir_readme.md).
