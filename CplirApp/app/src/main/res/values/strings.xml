@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CPLIR – Khôi phục ảnh</string>
+    <string name="pick_gallery">Thư viện</string>
+    <string name="take_photo">Chụp ảnh</string>
+    <string name="samples">Ảnh mẫu</string>
+    <string name="sample_fog">Sương mù</string>
+    <string name="sample_rain">Mưa</string>
+    <string name="sample_snow">Tuyết</string>
+    <string name="sample_other">Ảnh khác</string>
+    <string name="sample_synthetic">(tổng hợp)</string>
+    <string name="synthetic_note">Ảnh mẫu này có nhiễu thời tiết được tạo bằng máy, không phải ảnh chụp thật.</string>
+    <string name="empty_hint">Chọn một ảnh chụp trong mưa, sương mù hoặc tuyết để bắt đầu.</string>
+    <string name="restore">Khôi phục ảnh</string>
+    <string name="original">Ảnh gốc</string>
+    <string name="before">Trước</string>
+    <string name="after">Sau</string>
+    <string name="drag_hint">Kéo trên ảnh để so sánh trước và sau</string>
+    <string name="task_title">Nhận diện vật thể</string>
+    <string name="task_none">Tắt</string>
+    <string name="task_detect">Detection</string>
+    <string name="task_segment">Segmentation</string>
+    <string name="use_gpu">Dùng GPU (tự chuyển về CPU nếu lỗi)</string>
+    <string name="cpu_threads">Số luồng CPU</string>
+    <string name="running_restore">Đang khôi phục ảnh bằng CPLIR…</string>
+    <string name="running_yolo">Đang chạy YOLOv8n…</string>
+    <string name="running_load">Đang mở ảnh…</string>
+    <string name="metrics">Thông số</string>
+    <string name="metric_restore">CPLIR %1$d×%1$d: %2$d ms, %3$s</string>
+    <string name="metric_yolo">%1$s, %2$s %3$d×%3$d: %4$d ms, %5$s</string>
+    <string name="metric_objects">%1$d vật thể, độ tin cậy trung bình %2$d%%</string>
+    <string name="metric_no_objects">Không phát hiện vật thể nào</string>
+    <string name="mask_area">Mask phủ %1$.1f%% diện tích ảnh</string>
+    <string name="fairness_note">Cả hai ảnh đều đã qua 256×256, nên khác biệt chỉ đến từ CPLIR.</string>
+    <string name="original_note">Đây là kết quả trên ảnh gốc đủ nét. Khi khôi phục, vế “Trước” sẽ được tính lại ở 256×256 để so sánh công bằng với vế “Sau”.</string>
+    <string name="error_image">Không mở được ảnh này. Hãy thử ảnh khác.</string>
+    <string name="error_model">Không chạy được mô hình: %1$s</string>
+    <string name="error_camera">Máy không có ứng dụng camera.</string>
+</resources>

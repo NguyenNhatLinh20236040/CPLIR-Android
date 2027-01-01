@@ -1,0 +1,59 @@
+{
+  "fog": {
+    "psnr_before": 10.62,
+    "psnr_after": 12.01,
+    "cplir_ms_pc": 3537,
+    "yolo_before": [
+      "person 0.89",
+      "person 0.88",
+      "person 0.74",
+      "bus 0.71"
+    ],
+    "yolo_after": [
+      "person 0.87",
+      "person 0.86",
+      "person 0.38",
+      "bus 0.36",
+      "16 0.28",
+      "7 0.26"
+    ]
+  },
+  "rain": {
+    "psnr_before": 21.94,
+    "psnr_after": 24.74,
+    "cplir_ms_pc": 3784,
+    "yolo_before": [
+      "person 0.88",
+      "person 0.85",
+      "person 0.31",
+      "bus 0.30"
+    ],
+    "yolo_after": [
+      "person 0.88",
+      "person 0.86",
+      "bus 0.66",
+      "person 0.66",
+      "16 0.43"
+    ]
+  },
+  "snow": {
+    "psnr_before": 19.61,
+    "psnr_after": 21.34,
+    "cplir_ms_pc": 4035,
+    "yolo_before": [
+      "person 0.83",
+      "bus 0.76",
+      "person 0.74",
+      "person 0.60",
+      "36 0.40",
+      "3 0.35"
+    ],
+    "yolo_after": [
+      "person 0.84",
+      "person 0.76",
+      "bus 0.74",
+      "person 0.67",
+      "person 0.30"
+    ]
+  }
+}

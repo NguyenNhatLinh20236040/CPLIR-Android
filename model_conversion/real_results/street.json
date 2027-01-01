@@ -1,0 +1,152 @@
+{
+  "fog_road": {
+    "original": [
+      "car 0.79",
+      "truck 0.69"
+    ],
+    "before": [
+      "car 0.78",
+      "truck 0.77"
+    ],
+    "after": [
+      "car 0.81",
+      "truck 0.77"
+    ],
+    "change_db": 43.3
+  },
+  "fog_sintra_bus": {
+    "original": [
+      "bus 0.92",
+      "car 0.87",
+      "car 0.75",
+      "car 0.25"
+    ],
+    "before": [
+      "bus 0.92",
+      "car 0.86",
+      "car 0.66"
+    ],
+    "after": [
+      "car 0.86",
+      "bus 0.82",
+      "car 0.56"
+    ],
+    "change_db": 25.3
+  },
+  "rain_hanoi": {
+    "original": [
+      "truck 0.84",
+      "person 0.84",
+      "motorcycle 0.82",
+      "car 0.80",
+      "car 0.63",
+      "car 0.63",
+      "car 0.59",
+      "car 0.55",
+      "car 0.53",
+      "truck 0.48",
+      "truck 0.47",
+      "car 0.43",
+      "car 0.37",
+      "car 0.33",
+      "person 0.32",
+      "motorcycle 0.30",
+      "motorcycle 0.30"
+    ],
+    "before": [
+      "car 0.82",
+      "truck 0.80",
+      "motorcycle 0.79",
+      "person 0.72",
+      "car 0.68",
+      "car 0.57",
+      "car 0.56",
+      "car 0.45",
+      "car 0.41",
+      "truck 0.41",
+      "car 0.37",
+      "person 0.34",
+      "car 0.33",
+      "car 0.33",
+      "motorcycle 0.29",
+      "car 0.28"
+    ],
+    "after": [
+      "car 0.77",
+      "motorcycle 0.77",
+      "car 0.68",
+      "car 0.63",
+      "person 0.62",
+      "truck 0.62",
+      "car 0.56",
+      "car 0.54",
+      "car 0.50",
+      "car 0.45",
+      "person 0.39",
+      "motorcycle 0.38",
+      "car 0.35",
+      "car 0.33",
+      "car 0.33",
+      "truck 0.31"
+    ],
+    "change_db": 30.5
+  },
+  "rain_nathan_road": {
+    "original": [
+      "car 0.82",
+      "car 0.78",
+      "fire hydrant 0.49",
+      "person 0.47",
+      "car 0.40",
+      "traffic light 0.37",
+      "traffic light 0.32"
+    ],
+    "before": [
+      "car 0.70",
+      "fire hydrant 0.45",
+      "car 0.44",
+      "car 0.40",
+      "bench 0.30",
+      "suitcase 0.30",
+      "person 0.27",
+      "traffic light 0.26"
+    ],
+    "after": [
+      "car 0.60",
+      "car 0.58",
+      "car 0.51"
+    ],
+    "change_db": 32.1
+  },
+  "snow_brno_bus": {
+    "original": [
+      "bus 0.88",
+      "person 0.55",
+      "bench 0.38",
+      "person 0.28"
+    ],
+    "before": [
+      "bus 0.93",
+      "car 0.29"
+    ],
+    "after": [
+      "bus 0.93",
+      "car 0.33",
+      "traffic light 0.31",
+      "person 0.27"
+    ],
+    "change_db": 31.1
+  },
+  "snow_dog": {
+    "original": [
+      "dog 0.86"
+    ],
+    "before": [
+      "dog 0.90"
+    ],
+    "after": [
+      "dog 0.93"
+    ],
+    "change_db": 29.6
+  }
+}

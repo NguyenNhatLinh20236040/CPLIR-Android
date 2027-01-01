@@ -1,0 +1,33 @@
+﻿--------- beginning of main
+12-28 17:23:05.973 I/InferenceEngine( 2531): cplir_256_fp32.tflite: 10803 ms, CPU, 4 luß╗ông CPU
+12-28 17:23:33.274 I/InferenceEngine( 2531): yolov8n_fp32.tflite: 165 ms, CPU, 4 luß╗ông CPU
+12-28 17:23:33.461 I/InferenceEngine( 2531): yolov8n_fp32.tflite: 130 ms, CPU, 4 luß╗ông CPU
+12-28 17:23:56.697 I/InferenceEngine( 2531): yolov8n_seg_fp32.tflite: 204 ms, CPU, 4 luß╗ông CPU
+12-28 17:23:56.975 I/InferenceEngine( 2531): yolov8n_seg_fp32.tflite: 206 ms, CPU, 4 luß╗ông CPU
+12-28 17:24:33.341 W/TfliteModel( 2531): GPU delegate kh├┤ng nhß║¡n cplir_256_fp32.tflite, chuyß╗ân vß╗ü CPU
+12-28 17:24:33.341 W/TfliteModel( 2531): java.lang.IllegalStateException: GPU kh├┤ng ─æ╞░ß╗úc hß╗ù trß╗ú
+12-28 17:24:33.341 W/TfliteModel( 2531): 	at vn.nhom22.cplir.ml.TfliteModel$Companion.createGpu(TfliteModel.kt:84)
+12-28 17:24:33.341 W/TfliteModel( 2531): 	at vn.nhom22.cplir.ml.TfliteModel$Companion.load(TfliteModel.kt:72)
+12-28 17:24:33.341 W/TfliteModel( 2531): 	at vn.nhom22.cplir.ml.InferenceEngine.modelFor(InferenceEngine.kt:93)
+12-28 17:24:33.341 W/TfliteModel( 2531): 	at vn.nhom22.cplir.ml.InferenceEngine.access$modelFor(InferenceEngine.kt:43)
+12-28 17:24:33.341 W/TfliteModel( 2531): 	at vn.nhom22.cplir.ml.InferenceEngine$restore$2.invokeSuspend(InferenceEngine.kt:56)
+12-28 17:24:33.341 W/TfliteModel( 2531): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-28 17:24:33.341 W/TfliteModel( 2531): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+12-28 17:24:33.341 W/TfliteModel( 2531): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 17:24:33.341 W/TfliteModel( 2531): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 17:24:33.341 W/TfliteModel( 2531): 	at java.lang.Thread.run(Thread.java:1012)
+12-28 17:25:26.820 I/InferenceEngine( 2531): cplir_256_fp32.tflite: 51350 ms, CPU, 4 luß╗ông CPU
+12-28 17:25:27.894 W/TfliteModel( 2531): GPU delegate kh├┤ng nhß║¡n yolov8n_seg_fp32.tflite, chuyß╗ân vß╗ü CPU
+12-28 17:25:27.894 W/TfliteModel( 2531): java.lang.IllegalStateException: GPU kh├┤ng ─æ╞░ß╗úc hß╗ù trß╗ú
+12-28 17:25:27.894 W/TfliteModel( 2531): 	at vn.nhom22.cplir.ml.TfliteModel$Companion.createGpu(TfliteModel.kt:84)
+12-28 17:25:27.894 W/TfliteModel( 2531): 	at vn.nhom22.cplir.ml.TfliteModel$Companion.load(TfliteModel.kt:72)
+12-28 17:25:27.894 W/TfliteModel( 2531): 	at vn.nhom22.cplir.ml.InferenceEngine.modelFor(InferenceEngine.kt:93)
+12-28 17:25:27.894 W/TfliteModel( 2531): 	at vn.nhom22.cplir.ml.InferenceEngine.access$modelFor(InferenceEngine.kt:43)
+12-28 17:25:27.894 W/TfliteModel( 2531): 	at vn.nhom22.cplir.ml.InferenceEngine$analyze$2.invokeSuspend(InferenceEngine.kt:74)
+12-28 17:25:27.894 W/TfliteModel( 2531): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-28 17:25:27.894 W/TfliteModel( 2531): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+12-28 17:25:27.894 W/TfliteModel( 2531): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 17:25:27.894 W/TfliteModel( 2531): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 17:25:27.894 W/TfliteModel( 2531): 	at java.lang.Thread.run(Thread.java:1012)
+12-28 17:25:29.356 I/InferenceEngine( 2531): yolov8n_seg_fp32.tflite: 1113 ms, CPU, 4 luß╗ông CPU
+12-28 17:25:30.637 I/InferenceEngine( 2531): yolov8n_seg_fp32.tflite: 1104 ms, CPU, 4 luß╗ông CPU

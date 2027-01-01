@@ -1,0 +1,69 @@
+[INFO] Using ai_edge_litert.interpreter.Interpreter
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[INFO] Using ai_edge_litert.interpreter.Interpreter
+haze 50
+haze 100
+haze 150
+haze 200
+rain 50
+rain 100
+rain 150
+rain 200
+snow 50
+snow 100
+snow 150
+snow 200
+{
+ "haze": {
+  "images": 200,
+  "psnr_before": 12.02,
+  "psnr_after": 20.74,
+  "improved": 191,
+  "images_with_objects": 45,
+  "ref_objects": 56,
+  "found_before": 5,
+  "found_after": 15,
+  "extra_before": 25,
+  "extra_after": 43,
+  "ms_median": 6845
+ },
+ "rain": {
+  "images": 200,
+  "psnr_before": 26.86,
+  "psnr_after": 34.84,
+  "improved": 199,
+  "images_with_objects": 45,
+  "ref_objects": 54,
+  "found_before": 16,
+  "found_after": 20,
+  "extra_before": 48,
+  "extra_after": 36,
+  "ms_median": 6258
+ },
+ "snow": {
+  "images": 200,
+  "psnr_before": 21.8,
+  "psnr_after": 26.57,
+  "improved": 196,
+  "images_with_objects": 57,
+  "ref_objects": 78,
+  "found_before": 40,
+  "found_after": 40,
+  "extra_before": 55,
+  "extra_after": 35,
+  "ms_median": 6363
+ },
+ "all": {
+  "images": 600,
+  "psnr_before": 20.23,
+  "psnr_after": 27.38,
+  "improved": 586,
+  "images_with_objects": 147,
+  "ref_objects": 188,
+  "found_before": 61,
+  "found_after": 75,
+  "extra_before": 128,
+  "extra_after": 114,
+  "ms_median": 6383
+ }
+}

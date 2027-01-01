@@ -1,0 +1,28 @@
+# Chỉ đưa phần đồ án lên git; tài liệu môn học, sách, đề thi trong thư mục này bị bỏ qua.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/BAO_CAO_SO_LIEU.md
+!/ket_qua_may_ao*.png
+!/cplir_logcat.txt
+!/cplir_arch.py
+!/cplir_readme.md
+!/cplir_ref/
+!/CplirApp/
+!/model_conversion/
+
+# Sinh ra khi build hoặc tải lại được
+__pycache__/
+*.apk
+/model_conversion/checkpoints/
+/model_conversion/yolo/
+/model_conversion/output/
+
+# WeatherBench không ghi giấy phép: không đưa ảnh gốc lên git (xem README.md)
+/model_conversion/data/weatherbench_test/
+/CplirApp/app/src/main/assets/samples/fog_car.jpg
+/CplirApp/app/src/main/assets/samples/fog_bike.jpg
+/CplirApp/app/src/main/assets/samples/rain_sign.jpg
+/CplirApp/app/src/main/assets/samples/rain_plant.jpg
+/CplirApp/app/src/main/assets/samples/snow_bike.jpg
