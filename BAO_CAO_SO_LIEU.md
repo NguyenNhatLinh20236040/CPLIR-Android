@@ -11,7 +11,7 @@ sai số lớn nhất = **0** trên 3 đầu vào thử (128×128). Checkpoint k
 
 | File | Kích thước | Sai số lớn nhất so với PyTorch |
 |---|---|---|
-| `cplir_256_fp32.tflite` | 147,27 MB | 3×10⁻⁶ (thang 0–1); PSNR ≥ 120 dB (mức trần của phép đo) |
+| `cplir_256_fp32.tflite` | 150,58 MB | 2×10⁻⁶ (thang 0–1); PSNR ≥ 120 dB (mức trần của phép đo) |
 | `yolov8n_fp32.tflite` | 12,72 MB | box 0,0023 px; điểm lớp 1,2×10⁻⁶ |
 | `yolov8n_seg_fp32.tflite` | 13,74 MB | box 0,0054 px; điểm lớp 6,3×10⁻⁶; mask 1,8×10⁻⁵ |
 
@@ -26,8 +26,10 @@ Vì vậy phần suy luận được dựng lại bằng TensorFlow NHWC (`cplir
 - Viết thẳng NHWC, bỏ các phép chuyển trục NCHW ↔ NHWC quanh từng lớp conv.
 - Gộp conv 3×3 + PixelUnshuffle thành một conv 4×4 stride 2, bỏ `SPACE_TO_DEPTH` và `GATHER`.
 - Thay top-1 (`TOP_K_V2`) bằng `REDUCE_MAX` + `EQUAL`.
-- GPU delegate của LiteRT 1.4.2 chỉ từ chối một loại phép tính là `SPLIT`, nhưng vì vậy chỉ nhận được một phần nhỏ mô hình
-  (xem mục 4b). Chưa kiểm trên GPU thật.
+- Để chạy trọn trên GPU (03/01/2027): thay `SPLIT` bằng cắt lát, và giữ mọi tensor ở batch = 1 vì GPU delegate từ chối batch khác 1.
+  Ở CPLIR, các head của attention không còn tách thành batch: tính một ma trận chung rồi che các cặp kênh khác head.
+  Kết quả lệch bản cũ tối đa 5×10⁻⁷ trên 5 ảnh, tốc độ CPU không đổi (3,62 s so với 3,64 s mỗi mảnh trên PC).
+- CPLIR phải chạy ở FP32: trên GPU của PC, FP16 cho ảnh sai hoàn toàn (lệch trung bình 0,48 trên thang 0–1).
 
 ## 3. Chất lượng khôi phục trên ảnh nhiễu tổng hợp
 
@@ -148,7 +150,7 @@ Số vật thể nhận đúng ở ngưỡng 0,25 như khi dùng app (đo trên 
 
 ## 4. App Android
 
-- Build debug, 21 unit test và lint đều qua (02/01/2027). APK khoảng 208 MB (riêng CPLIR 147 MB).
+- Build debug, 21 unit test và lint đều qua (02/01/2027). APK khoảng 208 MB (riêng CPLIR 151 MB).
 - Bộ giải mã Kotlin được đối chiếu với ultralytics trên output thật của YOLOv8n-Seg: 6/6 vật thể khớp lớp, điểm, box
   và số pixel mask.
 - CPLIR cần thêm khoảng 550 MB RAM khi chạy (đo trên PC).
@@ -235,9 +237,28 @@ Máy ảo `cplir34`. Ảnh chụp màn hình: `ket_qua_may_ao_4.png`.
 Thời gian đo trên máy ảo (CPU 4 luồng, trung bình 50 lần): CPLIR 6518 ms mỗi mảnh, Detection 104 ms, Segmentation 142 ms.
 Đây chỉ là bằng chứng chức năng đo hoạt động, **không phải số liệu tốc độ trên điện thoại**: có lúc CPLIR mất hơn 20 s mỗi mảnh.
 
-**GPU**: máy ảo không có GPU được LiteRT hỗ trợ nên app ghi lý do và chỉ đo CPU. Dùng một bản thử bỏ bước kiểm tra này,
-GPU delegate báo sẽ nhận 44/258 phép tính của YOLOv8n Detection và 35/2430 của CPLIR, vì không hỗ trợ `SPLIT`. Trên điện thoại,
-với mô hình hiện tại, nhiều khả năng đây là trường hợp "GPU một phần". Chưa kiểm trên máy thật.
+**Chạy trên GPU (03/01/2027)**
+
+Số phép tính GPU delegate nhận, trước và sau khi sửa mô hình:
+
+| Mô hình | Bản cũ | Bản mới |
+|---|---|---|
+| CPLIR | 35/2430, lỗi khi khởi tạo | 2490/2490 |
+| YOLOv8n Detection | 44/258 | 269/269 |
+| YOLOv8n-Seg | 56/294 | 305/305 |
+
+Máy ảo được bật OpenGL ES 3.2 chạy trên GPU Intel Iris Xe của PC (`-gpu host -feature GuestAngle,Vulkan,GLESDynamicVersion`).
+Kết quả app đo, trung bình 50 lần, ảnh chụp `ket_qua_may_ao_5.png`:
+
+| Mô hình | GPU | CPU 4 luồng |
+|---|---|---|
+| YOLOv8n Detection | GPU toàn phần, 88,3 ms | 121,2 ms |
+| YOLOv8n-Seg | GPU toàn phần, 114,7 ms | 139,9 ms |
+| CPLIR | Không chạy được qua OpenGL (không hỗ trợ trung bình theo kênh), app tự chuyển về CPU | |
+
+CPLIR trên điện thoại cần GPU có OpenCL. Chưa thử được bằng GPU delegate của Android, nhưng trên GPU của PC (`verify_gpu.py`, LiteRT
+WebGPU, FP32) CPLIR chạy trọn trên GPU, lệch CPU tối đa 2×10⁻⁵. Máy chỉ có OpenGL thì CPLIR sẽ chạy bằng CPU.
+**Các số này đo trên GPU của PC, không phải của điện thoại.**
 
 ## 5. Cần điền sau khi chạy trên điện thoại
 
@@ -261,6 +282,7 @@ python evaluate_real.py          # khoảng 75 phút cho 600 cặp ảnh
 python evaluate_real_subset.py
 python evaluate_map.py            # mAP trên 30 ảnh có nhãn
 python evaluate_map.py --psnr 20  # PSNR khi chia mảnh
+python verify_gpu.py --dxc-dir <thư mục có dxcompiler.dll>  # chạy trên GPU của PC
 ```
 
 Môi trường Python đã cài sẵn trên máy này: `D:\venvs\cplir\Scripts\python.exe`.

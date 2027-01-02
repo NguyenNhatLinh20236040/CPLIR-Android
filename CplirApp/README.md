@@ -54,5 +54,8 @@ Các ảnh `fog_car`, `fog_bike`, `rain_sign`, `rain_plant`, `snow_bike` lấy t
 ## Lưu ý khi trình bày
 
 - YOLO chạy trên ảnh trước và sau khôi phục ở cùng kích cỡ, nên chênh lệch kết quả chỉ đến từ CPLIR.
+- App thử GPU trực tiếp, không hỏi danh sách thiết bị của LiteRT. Nếu driver làm app bị đóng giữa chừng thì lần mở sau app
+  bỏ qua GPU một lần.
+- CPLIR cần GPU có OpenCL; máy chỉ có OpenGL thì CPLIR chạy bằng CPU, YOLO vẫn chạy được trên GPU.
 - "GPU một phần" nghĩa là GPU chỉ nhận một cụm phép tính, phần còn lại chạy trên CPU.
 - Ghép thẳng có thể lộ đường nối mờ giữa các mảnh; muốn ảnh đẹp thì bật "Ghép mượt".

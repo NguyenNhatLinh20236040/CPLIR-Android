@@ -9,6 +9,12 @@ import numpy as np
 import tensorflow as tf
 
 
+def split_channels(x, parts):
+    """Chia đều theo kênh bằng cắt lát: GPU delegate của LiteRT không hỗ trợ SPLIT nhưng hỗ trợ STRIDED_SLICE."""
+    size = x.shape[-1] // parts
+    return [x[..., i * size:(i + 1) * size] for i in range(parts)]
+
+
 class CPLIRTensorFlow(tf.Module):
     NUM_BLOCKS = (4, 6, 6, 8)
     NUM_REFINEMENT = 4
@@ -48,26 +54,28 @@ class CPLIRTensorFlow(tf.Module):
     def attention(self, x, name, heads):
         _, h, w, c = x.shape
         qkv = self.depthwise(self.conv(x, f"{name}.qkv"), f"{name}.qkv_dwconv")
-        q, k, v = tf.split(qkv, 3, axis=-1)
-
-        # (1, h, w, c) -> (heads, h*w, c/heads): PyTorch chia đầu theo các kênh liền nhau.
-        def split_heads(t):
-            t = tf.reshape(t, (h * w, heads, c // heads))
-            return tf.transpose(t, (1, 0, 2))
+        q, k, v = split_channels(qkv, 3)
 
         def normalize(t):  # F.normalize trên trục không gian, eps = 1e-12
-            return t / tf.maximum(tf.sqrt(tf.reduce_sum(tf.square(t), axis=1, keepdims=True)), 1e-12)
+            return t / tf.maximum(tf.sqrt(tf.reduce_sum(tf.square(t), axis=(1, 2), keepdims=True)), 1e-12)
 
-        q, k, v = normalize(split_heads(q)), normalize(split_heads(k)), split_heads(v)
-        attention = tf.matmul(q, k, transpose_a=True) * self._w(f"{name}.temperature")
-        attention = tf.nn.softmax(attention, axis=-1)  # (heads, c/heads, c/heads)
-        out = tf.matmul(v, attention, transpose_b=True)
-        out = tf.reshape(tf.transpose(out, (1, 0, 2)), (1, h, w, c))
-        return self.conv(out, f"{name}.project_out")
+        # GPU delegate chỉ nhận tensor batch = 1 nên không tách head thành batch. Tính ma trận giữa mọi cặp kênh rồi
+        # che các cặp khác head trước softmax: kết quả giống hệt tính riêng từng head.
+        q, k = (tf.reshape(normalize(t), (1, 1, h * w, c)) for t in (q, k))
+        per_head = c // heads
+        head_of = np.arange(c) // per_head
+        mask = np.where(head_of[:, None] == head_of[None], 0.0, -1e9).astype(np.float32)[None, None]
+        temperature = np.repeat(self._w(f"{name}.temperature").reshape(heads), per_head).reshape(1, 1, c, 1)
+        attention = tf.matmul(q, k, transpose_a=True) * temperature
+        if heads > 1:
+            attention += mask
+        attention = tf.nn.softmax(attention, axis=-1)  # (1, 1, c, c)
+        out = tf.matmul(tf.reshape(v, (1, 1, h * w, c)), attention, transpose_b=True)
+        return self.conv(tf.reshape(out, (1, h, w, c)), f"{name}.project_out")
 
     def feed_forward(self, x, name):
         x = self.depthwise(self.conv(x, f"{name}.project_in"), f"{name}.dwconv")
-        gate, value = tf.split(x, 2, axis=-1)
+        gate, value = split_channels(x, 2)
         return self.conv(self.gelu(gate) * value, f"{name}.project_out")
 
     def block(self, x, name, heads):
@@ -109,8 +117,9 @@ class CPLIRTensorFlow(tf.Module):
 
         parameters = self._w(f"{name}.prompt_param")[0].transpose(0, 2, 3, 1)  # (L, C, H, W) -> (L, H, W, C)
         count, ph, pw, channels = parameters.shape
-        prompt = tf.matmul(weights, parameters.reshape(count, -1))
-        prompt = tf.reshape(prompt, (1, ph, pw, channels))
+        # Tổng các prompt theo trọng số, viết thành conv chuyển vị từ ảnh 1x1 để không tạo tensor hàng trăm nghìn kênh.
+        prompt = tf.nn.conv2d_transpose(tf.reshape(weights, (1, 1, 1, count)), parameters.transpose(1, 2, 3, 0),
+                                        (1, ph, pw, channels), (ph, pw), "VALID")
         if (ph, pw) != (h, w):
             prompt = tf.compat.v1.image.resize_bilinear(prompt, (h, w), half_pixel_centers=True)
         return self.conv(prompt, f"{name}.conv3x3")

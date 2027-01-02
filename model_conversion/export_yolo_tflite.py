@@ -16,6 +16,7 @@ import tensorflow as tf
 import torch
 from ultralytics import YOLO
 
+from cplir_tf import split_channels
 from export_cplir_tflite import _create_interpreter
 
 SIZE = 640
@@ -45,7 +46,7 @@ def bottleneck(layer, x):
 
 
 def c2f(layer, x):
-    parts = list(tf.split(run(layer.cv1, x), 2, axis=-1))
+    parts = split_channels(run(layer.cv1, x), 2)
     for child in layer.m:
         parts.append(run(child, parts[-1]))
     return run(layer.cv2, tf.concat(parts, -1))
@@ -68,9 +69,11 @@ def detect(layer, features):
     for i, x in enumerate(features):
         _, h, w, _ = x.shape
         stride = float(layer.stride[i])
-        distribution = tf.reshape(run(layer.cv2[i], x), (h * w * 4, layer.reg_max))
-        distances = tf.matmul(tf.nn.softmax(distribution), np.arange(layer.reg_max, dtype=np.float32)[:, None])
-        left_top, right_bottom = tf.split(tf.reshape(distances, (1, h * w, 4)), 2, axis=-1)
+        # Giữ batch = 1 vì GPU delegate không nhận tensor có batch khác; conv 1x1 tính kỳ vọng của phân phối.
+        distribution = tf.nn.softmax(tf.reshape(run(layer.cv2[i], x), (1, h * w, 4, layer.reg_max)))
+        bins = np.arange(layer.reg_max, dtype=np.float32).reshape(1, 1, layer.reg_max, 1)
+        distances = tf.nn.conv2d(distribution, bins, 1, "VALID")
+        left_top, right_bottom = split_channels(tf.reshape(distances, (1, h * w, 4)), 2)
         gy, gx = np.meshgrid(np.arange(h) + 0.5, np.arange(w) + 0.5, indexing="ij")
         anchors = np.stack([gx, gy], -1).reshape(1, h * w, 2).astype(np.float32)
         center = anchors + (right_bottom - left_top) * 0.5
