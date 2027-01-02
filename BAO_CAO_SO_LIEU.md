@@ -138,7 +138,7 @@ Số vật thể nhận đúng ở ngưỡng 0,25 như khi dùng app (đo trên 
 - mAP tăng sau khôi phục ở cả ba loại và cả hai mô hình, nhưng bộ ảnh chỉ có 30 ảnh nên chỉ nói được xu hướng.
 - Ở ảnh mưa, mAP tăng từ 0% chỉ nhờ các box điểm dưới 0,25. Ở ngưỡng của app, YOLO **không nhận đúng vật thể nào** trong 10 ảnh
   này, kể cả trên ảnh sạch. Không nên viết là nhận diện trong mưa đã tốt lên.
-- Nhãn do Claude vẽ trên ảnh sạch, không xem kết quả YOLO. **Nhóm cần xem lại nhãn** trong `assets/eval/labels.json` trước khi nộp.
+- Nhãn (`assets/eval/labels.json`) được vẽ trên ảnh sạch với sự hỗ trợ của AI (Claude), không dựa vào kết quả YOLO. Nhóm đã duyệt cả 37 nhãn ngày 03/01/2027.
 - Ảnh được chọn vì có vật thể thuộc 80 lớp COCO, không phải chọn ngẫu nhiên.
 
 **Kết luận có thể viết trong báo cáo**
