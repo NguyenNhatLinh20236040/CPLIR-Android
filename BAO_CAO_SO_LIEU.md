@@ -150,7 +150,7 @@ Số vật thể nhận đúng ở ngưỡng 0,25 như khi dùng app (đo trên 
 
 ## 4. App Android
 
-- Build debug, 21 unit test và lint đều qua (02/01/2027). APK khoảng 208 MB (riêng CPLIR 151 MB).
+- Build debug, 21 unit test và lint đều qua (03/01/2027). APK khoảng 223 MB (riêng CPLIR 151 MB).
 - Bộ giải mã Kotlin được đối chiếu với ultralytics trên output thật của YOLOv8n-Seg: 6/6 vật thể khớp lớp, điểm, box
   và số pixel mask.
 - CPLIR cần thêm khoảng 550 MB RAM khi chạy (đo trên PC).
